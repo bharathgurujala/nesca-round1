@@ -1,0 +1,120 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+3 0 obj
+<< /Length 5073 >>
+stream
+BT /F2 17 Tf 56 770 Td (NESCA Global Round 1 - Note) Tj ET
+BT /F1 11 Tf 56 745 Td (Bharath Gurujala - Founding Engineer, AI & Technology) Tj ET
+BT /F1 10.5 Tf 56 722 Td (Both prototypes are in one page \(index.html\) and run entirely in the browser on live, public) Tj ET
+BT /F1 10.5 Tf 56 707.5 Td (data. No API keys, no paid subscriptions, no dummy listings presented as live, and no scraping) Tj ET
+BT /F1 10.5 Tf 56 693.0 Td (of platforms that restrict it.) Tj ET
+BT /F2 13 Tf 56 663.5 Td (Prototype 1 - Live nearby marketplace) Tj ET
+BT /F1 10.5 Tf 56 643.5 Td (Approach. The user either taps "Use my location" \(browser geolocation\) or types a place. A typed) Tj ET
+BT /F1 10.5 Tf 56 629.0 Td (place is geocoded with OpenStreetMap Nominatim, with Photon \(also OpenStreetMap-based\) as a) Tj ET
+BT /F1 10.5 Tf 56 614.5 Td (fallback. The plain-language search \("pharmacies near me", "cafes", "gyms"\) is mapped to) Tj ET
+BT /F1 10.5 Tf 56 600.0 Td (OpenStreetMap tags - for example amenity=pharmacy, amenity=cafe, leisure=fitness_centre -) Tj ET
+BT /F1 10.5 Tf 56 585.5 Td (covering about 40 everyday categories, with singular/plural handling; unknown words fall back to) Tj ET
+BT /F1 10.5 Tf 56 571.0 Td (a name search. Nearby businesses are fetched live from the Overpass API within 3 km, widening) Tj ET
+BT /F1 10.5 Tf 56 556.5 Td (once to 8 km if the first ring is empty, then distance-sorted nearest-first using the haversine) Tj ET
+BT /F1 10.5 Tf 56 542.0 Td (formula. Each card shows type, distance, address/hours/phone when OpenStreetMap has them, and) Tj ET
+BT /F1 10.5 Tf 56 527.5 Td (links to the place on the map. Changing the place, search, or a quick chip refreshes the) Tj ET
+BT /F1 10.5 Tf 56 513.0 Td (results.) Tj ET
+BT /F1 10.5 Tf 56 491.5 Td (Blockers / problem-solving. Three real ones. \(1\) Nominatim refuses some requests without a) Tj ET
+BT /F1 10.5 Tf 56 477.0 Td (proper browser referrer \(HTTP 403, seen when testing outside a browser\), so I added the Photon) Tj ET
+BT /F1 10.5 Tf 56 462.5 Td (fallback instead of failing. \(2\) The main Overpass server can be slow or rate-limited \(429\), so) Tj ET
+BT /F1 10.5 Tf 56 448.0 Td (the code tries two public Overpass mirrors by POST, with a timeout, and shows a clear "wait a) Tj ET
+BT /F1 10.5 Tf 56 433.5 Td (few seconds and search again" message while keeping the user's typed search - it never invents) Tj ET
+BT /F1 10.5 Tf 56 419.0 Td (results. \(3\) OpenStreetMap data is uneven: some places are unnamed or lack hours/phone, so cards) Tj ET
+BT /F1 10.5 Tf 56 404.5 Td (show only fields that exist and duplicates are removed.) Tj ET
+BT /F1 10.5 Tf 56 383.0 Td (Limitations / what breaks at scale. OpenStreetMap coverage and richness are thinner than Google) Tj ET
+BT /F1 10.5 Tf 56 368.5 Td (Places - fewer ratings, photos and opening hours, especially outside big cities - but it is) Tj ET
+BT /F1 10.5 Tf 56 354.0 Td (permitted, keyless and genuinely live, which fits this brief. At scale, public) Tj ET
+BT /F1 10.5 Tf 56 339.5 Td (Nominatim/Overpass rate limits would be the first wall; a production version would self-host) Tj ET
+BT /F1 10.5 Tf 56 325.0 Td (those services or move to a commercial places API behind a small backend with caching, and add) Tj ET
+BT /F1 10.5 Tf 56 310.5 Td (reviews, ordering, payments and seller onboarding to become a true marketplace rather than) Tj ET
+BT /F1 10.5 Tf 56 296.0 Td (discovery only.) Tj ET
+BT /F1 10.5 Tf 56 274.5 Td (Business thinking. Who: anyone in a new area who needs something now - medicine, food, a gym, an) Tj ET
+BT /F1 10.5 Tf 56 260.0 Td (ATM - without installing five apps. Problem solved: one plain-language search that answers "what) Tj ET
+BT /F1 10.5 Tf 56 245.5 Td (is actually near me?" with real places and distances. Revenue: featured listings and commission) Tj ET
+BT /F1 10.5 Tf 56 231.0 Td (from local businesses, lead fees for calls/directions, and later transaction commission if) Tj ET
+BT /F1 10.5 Tf 56 216.5 Td (ordering is added. Local discovery is a wedge into hyperlocal commerce, which is exactly where a) Tj ET
+BT /F1 10.5 Tf 56 202.0 Td (founding team can move fast.) Tj ET
+BT /F2 13 Tf 56 172.5 Td (Prototype 2 - Topic-based social feed) Tj ET
+BT /F1 10.5 Tf 56 152.5 Td (Approach. The user enters one or more keywords \("latest AI updates" is cleaned to "AI"\). The) Tj ET
+BT /F1 10.5 Tf 56 138.0 Td (feed merges two distinct live platforms into one scrollable list: Hacker News stories via the) Tj ET
+BT /F1 10.5 Tf 56 123.5 Td (public Algolia API, and DEV Community articles via its public API \(topic converted to a DEV tag,) Tj ET
+BT /F1 10.5 Tf 56 109.0 Td (with a first-word fallback for multi-word topics\). Every card shows the platform, title linked) Tj ET
+BT /F1 10.5 Tf 56 94.5 Td (to the original post, creator, relative and absolute publication time, and engagement) Tj ET
+BT /F1 10.5 Tf 56 80.0 Td (\(points/comments or reactions/comments\). Results are de-duplicated, sorted newest-first, and) Tj ET
+BT /F1 10.5 Tf 56 65.5 Td (refresh when the topic changes or a chip is tapped.) Tj ET
+endstream
+endobj
+4 0 obj
+<< /Length 3628 >>
+stream
+BT /F1 10.5 Tf 56 770 Td (Blockers / problem-solving. The obvious platforms - Instagram, Facebook, X, YouTube search -) Tj ET
+BT /F1 10.5 Tf 56 755.5 Td (need app review, keys, quotas or paid tiers, and their terms restrict this kind of aggregation;) Tj ET
+BT /F1 10.5 Tf 56 741.0 Td (scraping them would bypass access restrictions, which the brief says not to do. So I chose two) Tj ET
+BT /F1 10.5 Tf 56 726.5 Td (platforms with genuinely public, keyless APIs and real, recent, creator-attributed content, and) Tj ET
+BT /F1 10.5 Tf 56 712.0 Td (stated the trade-off honestly. If one platform fails or is rate-limited, the feed still shows) Tj ET
+BT /F1 10.5 Tf 56 697.5 Td (the other and says so, instead of going blank. All API text is HTML-escaped before rendering, so) Tj ET
+BT /F1 10.5 Tf 56 683.0 Td (a malicious post title cannot inject markup.) Tj ET
+BT /F1 10.5 Tf 56 661.5 Td (Limitations / what breaks at scale. DEV is tag-based, so very specific phrases can return) Tj ET
+BT /F1 10.5 Tf 56 647.0 Td (little; Hacker News skews technical. There is no personalisation, ranking is purely recency, and) Tj ET
+BT /F1 10.5 Tf 56 632.5 Td (public API quotas would need caching and a backend at scale. A production version would add more) Tj ET
+BT /F1 10.5 Tf 56 618.0 Td (permitted sources \(RSS, Reddit/YouTube official APIs with keys, news APIs\), topic following, and) Tj ET
+BT /F1 10.5 Tf 56 603.5 Td (an LLM layer for summarising "what changed today in AI" across sources - that summary layer is) Tj ET
+BT /F1 10.5 Tf 56 589.0 Td (where AI adds real value on top of aggregation.) Tj ET
+BT /F1 10.5 Tf 56 567.5 Td (Business thinking. Who: professionals and founders who track a topic but cannot check five) Tj ET
+BT /F1 10.5 Tf 56 553.0 Td (platforms daily. Problem solved: one feed, one topic, every source, newest first, always linking) Tj ET
+BT /F1 10.5 Tf 56 538.5 Td (back to the creator. Revenue: freemium saved topics and alerts, team workspaces, and API access) Tj ET
+BT /F1 10.5 Tf 56 524.0 Td (for companies monitoring their market. It starts as a reading habit and can grow into a market-) Tj ET
+BT /F1 10.5 Tf 56 509.5 Td (intelligence product.) Tj ET
+BT /F2 13 Tf 56 480.0 Td (AI tools used - disclosed honestly) Tj ET
+BT /F1 10.5 Tf 56 460.0 Td (I used an AI assistant \(Muse\) while building this: to plan which free, permitted APIs could) Tj ET
+BT /F1 10.5 Tf 56 445.5 Td (satisfy "real data, no dummy listings", to draft and iterate the single-page) Tj ET
+BT /F1 10.5 Tf 56 431.0 Td (HTML/CSS/JavaScript, to debug the Nominatim 403 and Overpass slowness and add the fallbacks, and) Tj ET
+BT /F1 10.5 Tf 56 416.5 Td (to help structure this note. I reviewed the approach, the data sources and the trade-offs, and) Tj ET
+BT /F1 10.5 Tf 56 402.0 Td (the prototypes were tested against the live APIs \(real pharmacies near HITEC City, Hyderabad;) Tj ET
+BT /F1 10.5 Tf 56 387.5 Td (current Hacker News and DEV posts for "AI"\). No AI-generated or dummy business/post data is) Tj ET
+BT /F1 10.5 Tf 56 373.0 Td (shown anywhere - every card comes from the live APIs at search time.) Tj ET
+BT /F2 13 Tf 56 343.5 Td (How to run) Tj ET
+BT /F1 10.5 Tf 56 323.5 Td (Open index.html in any modern browser \(double-click works\), or serve the folder with python3 -m) Tj ET
+BT /F1 10.5 Tf 56 309.0 Td (http.server and open http://localhost:8000. Internet is required because all data is live.) Tj ET
+BT /F1 10.5 Tf 56 294.5 Td (Geolocation needs browser permission and, on some browsers, a secure \(https/localhost\) page;) Tj ET
+BT /F1 10.5 Tf 56 280.0 Td (typing a place always works. See README.md for details.) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 7 0 R /MediaBox [0 0 595 842] /Contents 3 0 R /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 7 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> >>
+endobj
+7 0 obj
+<< /Type /Pages /Kids [5 0 R 6 0 R] /Count 2 >>
+endobj
+8 0 obj
+<< /Type /Catalog /Pages 7 0 R >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000079 00000 n 
+0000000154 00000 n 
+0000005279 00000 n 
+0000008959 00000 n 
+0000009095 00000 n 
+0000009231 00000 n 
+0000009294 00000 n 
+trailer
+<< /Size 9 /Root 8 0 R >>
+startxref
+9343
+%%EOF

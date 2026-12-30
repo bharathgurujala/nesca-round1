@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NESCA Round 1 — Bharath Gurujala prototypes</title>
+<meta name="description" content="Two live-data prototypes: nearby marketplace (OpenStreetMap) and topic feed (Hacker News + DEV Community).">
+<style>
+:root{--bg:#0b1020;--card:#151b31;--ink:#eef1ff;--mut:#9aa6c7;--acc:#5eead4;--acc2:#fbbf24}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header,main,footer{max-width:980px;margin:auto;padding-left:20px;padding-right:20px}
+header{padding-top:28px;padding-bottom:8px}h1{margin:0 0 6px;font-size:28px}.sub,.hint,footer{color:var(--mut)}
+main{padding-top:16px;padding-bottom:24px;display:grid;gap:22px}
+section{background:var(--card);border:1px solid #26305a;border-radius:16px;padding:18px}
+h2{margin:0 0 4px}.hint{font-size:14px;margin:0 0 14px;line-height:1.5}
+.row{display:flex;gap:8px;flex-wrap:wrap}input{flex:1;min-width:180px;padding:11px 12px;border-radius:10px;border:1px solid #33407a;background:#0d1330;color:var(--ink);font-size:15px}
+button{padding:11px 16px;border:0;border-radius:10px;background:var(--acc);color:#06251f;font-weight:700;cursor:pointer}
+button.alt{background:#26305a;color:var(--ink)}button:disabled{opacity:.55;cursor:wait}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{background:#0d1330;color:var(--mut);border:1px solid #33407a;padding:5px 11px;border-radius:99px;font-size:13px;font-weight:500}
+.chip:hover{color:var(--acc);border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:14px}
+.item{background:#0d1330;border:1px solid #26305a;border-radius:12px;padding:13px;overflow-wrap:anywhere}
+.item a{color:var(--acc);text-decoration:none;font-weight:650}.item a:hover{text-decoration:underline}
+.meta{color:var(--mut);font-size:13px;margin-top:5px;line-height:1.5}
+.tag{display:inline-block;background:#26305a;color:var(--acc2);border-radius:99px;padding:2px 9px;font-size:12px;margin-bottom:7px}
+.status{color:var(--mut);margin-top:12px;font-size:14px;min-height:20px;line-height:1.5}
+footer{padding-bottom:36px;font-size:13px;line-height:1.6}footer a{color:var(--acc)}
+</style></head><body>
+<header><h1>Live Nearby + Topic Feed</h1>
+<p class="sub">NESCA Global Round 1 prototypes · Bharath Gurujala · real live data, no dummy listings, no API keys</p></header>
+<main>
+<section aria-labelledby="nearH">
+<h2 id="nearH">1 · Live nearby marketplace</h2>
+<p class="hint">Detect your location or type a place, then search in plain language — “pharmacies near me”, “cafes”, “gyms”.
+Results are real businesses from OpenStreetMap, nearest first, and refresh whenever the place or search changes.</p>
+<div class="row">
+<input id="place" placeholder="Place — e.g. HITEC City, Hyderabad" value="HITEC City, Hyderabad" aria-label="Place">
+<input id="what" placeholder="What — e.g. pharmacies near me" value="pharmacies" aria-label="What to find">
+<button id="geo" class="alt" type="button">📍 Use my location</button>
+<button id="nearBtn" type="button">Search nearby</button>
+</div>
+<div class="chips" id="nearChips"></div>
+<div class="status" id="nearStatus" role="status"></div><div class="grid" id="nearResults"></div>
+</section>
+<section aria-labelledby="feedH">
+<h2 id="feedH">2 · Topic-based social feed</h2>
+<p class="hint">One scrollable feed from two live platforms — Hacker News and DEV Community.
+Each post shows its creator, platform, time and a link to the original. Change the topic and the feed refreshes.</p>
+<div class="row">
+<input id="topic" placeholder="Topic — e.g. latest AI updates" value="AI" aria-label="Topic">
+<button id="feedBtn" type="button">Refresh feed</button>
+</div>
+<div class="chips" id="feedChips"></div>
+<div class="status" id="feedStatus" role="status"></div><div class="grid" id="feedResults"></div>
+</section>
+</main>
+<footer>Data: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>
+(Nominatim + Overpass), <a href="https://hn.algolia.com/api" target="_blank" rel="noopener">Hacker News via Algolia</a>,
+<a href="https://developers.forem.com/api" target="_blank" rel="noopener">DEV Community API</a> — all public, keyless and used within their terms.
+Nothing is stored; searches run live in your browser.</footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(u||"")?u:"#";
+
+/* ---------- Prototype 1: nearby marketplace ---------- */
+const CATS={
+ pharmacy:'["amenity"="pharmacy"]',chemist:'["amenity"="pharmacy"]',medical:'["amenity"="pharmacy"]',
+ cafe:'["amenity"="cafe"]',coffee:'["amenity"="cafe"]',restaurant:'["amenity"="restaurant"]',
+ food:'["amenity"="restaurant"]',biryani:'["amenity"="restaurant"]',hospital:'["amenity"="hospital"]',
+ clinic:'["amenity"="clinic"]',dentist:'["amenity"="dentist"]',doctor:'["amenity"="doctors"]',
+ gym:'["leisure"="fitness_centre"]',fitness:'["leisure"="fitness_centre"]',atm:'["amenity"="atm"]',
+ bank:'["amenity"="bank"]',supermarket:'["shop"="supermarket"]',grocery:'["shop"="supermarket"]',
+ groceries:'["shop"="supermarket"]',kirana:'["shop"~"convenience|supermarket"]',
+ hotel:'["tourism"="hotel"]',school:'["amenity"="school"]',college:'["amenity"="college"]',
+ park:'["leisure"="park"]',salon:'["shop"="hairdresser"]',barber:'["shop"="hairdresser"]',
+ bakery:'["shop"="bakery"]',bar:'["amenity"="bar"]',pub:'["amenity"="pub"]',
+ petrol:'["amenity"="fuel"]',fuel:'["amenity"="fuel"]',charging:'["amenity"="charging_station"]',
+ laundry:'["shop"="laundry"]',bookstore:'["shop"="books"]',books:'["shop"="books"]',
+ clothing:'["shop"="clothes"]',clothes:'["shop"="clothes"]',electronics:'["shop"="electronics"]',
+ mobile:'["shop"="mobile_phone"]',bus:'["highway"="bus_stop"]',metro:'["station"="subway"]',
+ cinema:'["amenity"="cinema"]',movie:'["amenity"="cinema"]',temple:'["amenity"="place_of_worship"]',
+ parking:'["amenity"="parking"]',coworking:'["office"="coworking"]',office:'["office"]'
+};
+let coords=null,nearSeq=0;
+function distKm(a,b,c,d){const R=6371,t=x=>x*Math.PI/180;
+ const h=Math.sin(t(c-a)/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(t(d-b)/2)**2;
+ return 2*R*Math.asin(Math.sqrt(h));}
+async function fetchJson(url,ms=25000){
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),ms);
+ try{const r=await fetch(url,{signal:ctl.signal});
+  if(r.status===429)throw new Error("rate-limited (429)");
+  if(!r.ok)throw new Error("request failed ("+r.status+")");
+  return await r.json();}
+ finally{clearTimeout(timer);}}
+async function geocode(place){
+ // Primary: Nominatim. Fallback: Photon (also OpenStreetMap-based, keyless),
+ // because Nominatim can refuse requests without a browser referrer (e.g. file://).
+ try{
+  const j=await fetchJson("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="+encodeURIComponent(place));
+  if(j.length)return {lat:+j[0].lat,lon:+j[0].lon,label:j[0].display_name};
+ }catch(e){/* fall through to Photon */}
+ const p=await fetchJson("https://photon.komoot.io/api/?limit=1&q="+encodeURIComponent(place));
+ const f=p.features&&p.features[0];
+ if(!f)throw new Error("place not found — try a fuller name, e.g. “HITEC City, Hyderabad”");
+ const [lon,lat]=f.geometry.coordinates,pr=f.properties||{};
+ return {lat,lon,label:[pr.name,pr.city,pr.state,pr.country].filter(Boolean).join(", ")||place};}
+async function overpass(q){
+ // Two public Overpass mirrors; first that answers wins. POST avoids URL-length limits.
+ const eps=["https://overpass.kumi.systems/api/interpreter","https://overpass-api.de/api/interpreter"];
+ let last;
+ for(const ep of eps){
+  try{
+   const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),22000);
+   const r=await fetch(ep,{method:"POST",signal:ctl.signal,
+    headers:{"Content-Type":"application/x-www-form-urlencoded"},
+    body:"data="+encodeURIComponent(q)});
+   clearTimeout(timer);
+   if(r.status===429)throw new Error("rate-limited (429)");
+   if(!r.ok)throw new Error("request failed ("+r.status+")");
+   const j=await r.json();return j.elements||[];}
+  catch(e){last=e;}}
+ throw last||new Error("nearby service busy");}
+function categoryFilter(raw){
+ const words=raw.split(/[^a-z]+/).filter(Boolean);
+ for(const w of words){
+  if(CATS[w])return CATS[w];
+  const sing=w.replace(/(ies)$/,"y").replace(/s$/,"");
+  if(CATS[sing])return CATS[sing];}
+ const name=raw.replace(/[^a-z0-9 ]/gi,"").trim();
+ return name?'["name"~"'+name+'",i]':null;}
+async function searchNearby(){
+ const seq=++nearSeq,st=$("nearStatus"),box=$("nearResults"),btn=$("nearBtn");
+ const raw=$("what").value.toLowerCase().replace(/near me|nearby|around me|closest|best|open now/g," ").replace(/\s+/g," ").trim();
+ if(!raw){st.textContent="Type what you are looking for — e.g. pharmacies, cafes, gyms.";return;}
+ btn.disabled=true;box.innerHTML="";st.textContent="Finding place…";
+ try{
+  const loc=coords||await geocode($("place").value.trim());
+  if(seq!==nearSeq)return;
+  const filter=categoryFilter(raw);
+  if(!filter)throw new Error("could not understand that search");
+  let rows=[],radius=3000;
+  for(radius of [3000,8000]){               // widen once if the first ring is empty
+   st.textContent="Searching live OpenStreetMap data around "+(loc.label||"your location")+" ("+(radius/1000)+" km)…";
+   const q="[out:json][timeout:25];(node"+filter+"(around:"+radius+","+loc.lat+","+loc.lon+");"+
+           "way"+filter+"(around:"+radius+","+loc.lat+","+loc.lon+"););out center 60;";
+   const els=await overpass(q);
+   if(seq!==nearSeq)return;
+   rows=els.map(e=>{const la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon,t=e.tags||{};
+     return {name:t.name||t.brand||"Unnamed place",la,lo,
+      d:(la!=null&&lo!=null)?distKm(loc.lat,loc.lon,la,lo):99,
+      kind:(t.amenity||t.shop||t.leisure||t.tourism||t.office||"place").replace(/_/g," "),
+      addr:[t["addr:housenumber"],t["addr:street"],t["addr:suburb"],t["addr:city"]].filter(Boolean).join(", "),
+      hours:t.opening_hours||"",phone:t.phone||t["contact:phone"]||"",
+      site:t.website||t["contact:website"]||""};})
+    .filter(r=>r.la!=null&&r.lo!=null)
+    .sort((a,b)=>a.d-b.d)
+    .filter((r,i,a)=>i===0||r.name!==a[i-1].name||Math.abs(r.d-a[i-1].d)>0.05)
+    .slice(0,18);
+   if(rows.length)break;}
+  if(!rows.length){st.textContent="No live OpenStreetMap results within 8 km for “"+raw+"”. Coverage varies by area — try cafes, pharmacies or restaurants, or a busier place name.";return;}
+  st.textContent=rows.length+" real places within "+(radius/1000)+" km, nearest first · source: OpenStreetMap (live)";
+  box.innerHTML=rows.map(r=>
+   '<div class="item"><span class="tag">'+esc(r.kind)+'</span><br>'+
+   '<a target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat='+r.la+"&mlon="+r.lo+"#map=17/"+r.la+"/"+r.lo+'">'+esc(r.name)+"</a>"+
+   '<div class="meta">'+r.d.toFixed(2)+" km away"+(r.addr?" · "+esc(r.addr):"")+
+   (r.hours?"<br>Hours: "+esc(r.hours):"")+(r.phone?"<br>"+esc(r.phone):"")+
+   (r.site?'<br><a target="_blank" rel="noopener" href="'+esc(safeUrl(r.site))+'">Website</a>':"")+
+   "</div></div>").join("");
+ }catch(e){
+  if(seq!==nearSeq)return;
+  st.textContent="Could not load nearby places right now ("+e.message+"). The free OpenStreetMap service is shared and rate-limited — wait a few seconds and search again. Your typed place/search are kept.";
+ }finally{if(seq===nearSeq)btn.disabled=false;}}
+$("nearBtn").onclick=searchNearby;
+$("place").addEventListener("input",()=>{coords=null;});   // typing a place overrides GPS
+$("geo").onclick=()=>{const st=$("nearStatus");
+ if(!navigator.geolocation){st.textContent="This browser has no geolocation — type a place instead.";return;}
+ st.textContent="Asking browser for location…";
+ navigator.geolocation.getCurrentPosition(
+  p=>{coords={lat:p.coords.latitude,lon:p.coords.longitude,label:"your current location"};
+      $("place").value="My current location";searchNearby();},
+  ()=>{st.textContent="Location permission denied — type a place instead, that works too.";},
+  {timeout:10000});};
+
+/* ---------- Prototype 2: topic feed ---------- */
+let feedSeq=0;
+function ago(iso){const s=(Date.now()-new Date(iso))/1000;
+ if(!isFinite(s))return "";
+ if(s<3600)return Math.max(1,Math.round(s/60))+" min ago";
+ if(s<86400)return Math.round(s/3600)+" h ago";
+ return Math.round(s/86400)+" d ago";}
+async function devArticles(topic){
+ const words=topic.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+ const tags=[words.join(""),words[0]].filter((v,i,a)=>v&&a.indexOf(v)===i);
+ for(const tag of tags){
+  const j=await fetchJson("https://dev.to/api/articles?tag="+encodeURIComponent(tag)+"&per_page=12");
+  if(Array.isArray(j)&&j.length)return j;}
+ return [];}
+async function loadFeed(){
+ const seq=++feedSeq,st=$("feedStatus"),box=$("feedResults"),btn=$("feedBtn");
+ const topic=$("topic").value.replace(/latest|updates|news/gi," ").replace(/\s+/g," ").trim()||"AI";
+ btn.disabled=true;box.innerHTML="";
+ st.textContent="Loading live posts about “"+topic+"” from Hacker News + DEV…";
+ const [hn,dev]=await Promise.allSettled([
+  fetchJson("https://hn.algolia.com/api/v1/search_by_date?query="+encodeURIComponent(topic)+"&tags=story&hitsPerPage=12"),
+  devArticles(topic)]);
+ if(seq!==feedSeq)return;
+ btn.disabled=false;
+ let rows=[],failed=[];
+ if(hn.status==="fulfilled")rows.push(...(hn.value.hits||[]).filter(h=>h.title).map(h=>({
+  title:h.title,by:h.author,platform:"Hacker News",
+  url:h.url||"https://news.ycombinator.com/item?id="+h.objectID,time:h.created_at,
+  extra:(h.points||0)+" points · "+(h.num_comments||0)+" comments"})));
+ else failed.push("Hacker News");
+ if(dev.status==="fulfilled")rows.push(...dev.value.map(a=>({
+  title:a.title,by:a.user?.name||a.user?.username||"DEV author",platform:"DEV Community",
+  url:a.url,time:a.published_at,
+  extra:(a.positive_reactions_count||0)+" reactions · "+(a.comments_count||0)+" comments"})));
+ else failed.push("DEV Community");
+ const seen=new Set();
+ rows=rows.filter(r=>{const k=r.title.toLowerCase();if(seen.has(k))return false;seen.add(k);return true;})
+          .sort((a,b)=>new Date(b.time)-new Date(a.time));
+ if(!rows.length){
+  st.textContent="No live posts for “"+topic+"” right now"+(failed.length?" ("+failed.join(" + ")+" unavailable)":"")+
+   " — try a shorter topic like AI, Python or startups.";return;}
+ st.textContent=rows.length+" live posts · Hacker News + DEV Community · newest first"+
+  (failed.length?" · note: "+failed.join(", ")+" did not respond, showing the other platform":"");
+ box.innerHTML=rows.slice(0,18).map(r=>
+  '<div class="item"><span class="tag">'+esc(r.platform)+'</span><br>'+
+  '<a target="_blank" rel="noopener" href="'+esc(safeUrl(r.url))+'">'+esc(r.title)+"</a>"+
+  '<div class="meta">by '+esc(r.by)+" · "+esc(ago(r.time))+
+  " ("+esc(new Date(r.time).toLocaleString())+")<br>"+esc(r.extra)+"</div></div>").join("");}
+$("feedBtn").onclick=loadFeed;
+
+/* chips + Enter key */
+function chips(id,labels,fn){$(id).innerHTML=labels.map(l=>'<button type="button" class="chip">'+esc(l)+"</button>").join("");
+ [...$(id).children].forEach((b,i)=>b.onclick=()=>fn(labels[i]));}
+chips("nearChips",["pharmacies","cafes","restaurants","gyms","hospitals","ATMs","supermarkets","salons"],
+ v=>{$("what").value=v;searchNearby();});
+chips("feedChips",["AI","Python","startups","machine learning","webdev","career"],
+ v=>{$("topic").value=v;loadFeed();});
+[["place",searchNearby],["what",searchNearby],["topic",loadFeed]].forEach(([id,fn])=>
+ $(id).addEventListener("keydown",e=>{if(e.key==="Enter")fn();}));
+
+searchNearby();loadFeed();
+</script></body></html>
